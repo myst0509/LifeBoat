@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeBoat</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-base: #050506;
+      --bg-elevated: #0c0c0e;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --bg-card-hover: rgba(255, 255, 255, 0.06);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.6);
+      --text-muted: rgba(255, 255, 255, 0.35);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-light: rgba(255, 255, 255, 0.12);
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --emerald: #34d399;
+      --emerald-dim: rgba(52, 211, 153, 0.15);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96, 165, 250, 0.15);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.15);
+      --rose: #fb7185;
+      --rose-dim: rgba(251, 113, 133, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      width: 380px;
+      min-height: 200px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.15); opacity: 0.7; }
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .fade-up { animation: fadeUp 0.4s ease-out both; }
+
+    /* Header */
+    .header {
+      padding: 20px;
+      background: linear-gradient(180deg, var(--bg-elevated) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--emerald));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo svg { width: 22px; height: 22px; fill: white; }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    .icon-btn.test-mode {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Status Card */
+    .status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .status-indicator {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .status-indicator::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      opacity: 0.3;
+    }
+
+    .status-indicator.active { background: var(--emerald-dim); }
+    .status-indicator.active::before { background: var(--emerald); animation: pulse 2s ease-in-out infinite; }
+    .status-indicator.active .status-icon { color: var(--emerald); }
+
+    .status-indicator.warning { background: var(--amber-dim); }
+    .status-indicator.warning::before { background: var(--amber); animation: pulse 1.5s ease-in-out infinite; }
+    .status-indicator.warning .status-icon { color: var(--amber); }
+
+    .status-indicator.danger { background: var(--rose-dim); }
+    .status-indicator.danger::before { background: var(--rose); animation: pulse 0.8s ease-in-out infinite; }
+    .status-indicator.danger .status-icon { color: var(--rose); }
+
+    .status-indicator.paused { background: var(--blue-dim); }
+    .status-indicator.paused .status-icon { color: var(--blue); }
+
+    .status-icon { font-size: 24px; position: relative; z-index: 1; }
+
+    .status-info { flex: 1; }
+    .status-label {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .status-sublabel {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Timeline Mini */
+    .timeline-mini {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+
+    .timeline-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-light);
+    }
+
+    .timeline-dot.complete { background: var(--emerald); }
+    .timeline-dot.current { background: var(--amber); animation: pulse 1s infinite; }
+    .timeline-dot.danger { background: var(--rose); }
+
+    .timeline-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .timeline-line.complete { background: var(--emerald); }
+
+    .timeline-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      padding: 0 20px 20px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .action-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+    }
+
+    .action-btn:active {
+      transform: translateY(0);
+    }
+
+    .action-btn .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .action-btn.confirm .icon { background: var(--emerald-dim); }
+    .action-btn.pause .icon { background: var(--blue-dim); }
+    .action-btn.test .icon { background: var(--amber-dim); }
+    .action-btn.settings .icon { background: var(--accent-glow); }
+
+    .action-btn .label {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .action-btn .sublabel {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Pause Options */
+    .pause-options {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .pause-options.show { display: grid; }
+
+    .pause-option {
+      padding: 10px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .pause-option:hover {
+      background: var(--blue-dim);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* Next Milestone */
+    .milestone-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 0 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .milestone-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--amber-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .milestone-info { flex: 1; }
+    .milestone-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .milestone-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Footer Stats */
+    .footer-stats {
+      display: flex;
+      gap: 16px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .stat {
+      flex: 1;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Grace Period Warning */
+    .grace-warning {
+      background: var(--rose-dim);
+      border: 1px solid var(--rose);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin: 0 20px 16px;
+      text-align: center;
+    }
+
+    .grace-warning h3 {
+      color: var(--rose);
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .grace-warning p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .grace-warning .countdown {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--rose);
+      font-family: monospace;
+    }
+
+    .cancel-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--rose);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      font-family: inherit;
+    }
+
+    .cancel-btn:hover {
+      background: #f43f5e;
+    }
+
+    /* Test Mode Banner */
+    .test-banner {
+      background: var(--amber-dim);
+      border-bottom: 1px solid var(--amber);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--amber);
+    }
+
+    .test-banner.hidden { display: none; }
+
+    .test-banner button {
+      background: none;
+      border: none;
+      color: var(--amber);
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Onboarding Prompt */
+    .onboarding-prompt {
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .onboarding-prompt .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .onboarding-prompt h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .onboarding-prompt p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .onboarding-btn {
+      padding: 14px 28px;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .onboarding-btn:hover {
+      background: #5558e3;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Test Mode Banner -->
+  <div class="test-banner hidden" id="testBanner">
+    🧪 Test Mode Active — No real notifications sent
+    <button onclick="disableTestMode()">Disable</button>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><path d="M12 3L12 11M12 5L16 9L12 9Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M4 14L6 11H18L20 14L18 19H6L4 14Z" fill="white"/><path d="M2 21Q7 18 12 18Q17 18 22 21" stroke="white" stroke-width="1.5" fill="none" opacity="0.6"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>LifeBoat</h1>
+          <span>Digital Estate Planning</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="testModeBtn" title="Test Mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </button>
+        <button class="icon-btn" id="dashboardBtn" title="Open Dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Status Card -->
+    <div class="status-card fade-up" id="statusCard">
+      <div class="status-header">
+        <div class="status-indicator active" id="statusIndicator">
+          <span class="status-icon" id="statusIcon">✓</span>
+        </div>
+        <div class="status-info">
+          <div class="status-label" id="statusLabel">All Good</div>
+          <div class="status-sublabel" id="statusSublabel">Last activity: just now</div>
+        </div>
+      </div>
+      
+      <!-- Mini Timeline -->
+      <div class="timeline-mini">
+        <div class="timeline-dot complete" id="dot0"></div>
+        <div class="timeline-line" id="line0"></div>
+        <div class="timeline-dot" id="dot1"></div>
+        <div class="timeline-line" id="line1"></div>
+        <div class="timeline-dot" id="dot2"></div>
+        <div class="timeline-line" id="line2"></div>
+        <div class="timeline-dot" id="dot3"></div>
+        <div class="timeline-line" id="line3"></div>
+        <div class="timeline-dot" id="dot4"></div>
+      </div>
+      <div class="timeline-labels">
+        <span>Now</span>
+        <span id="softLabel">3d</span>
+        <span id="heirLabel">7d</span>
+        <span id="finalLabel">30d</span>
+        <span id="transferLabel">32d</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grace Period Warning (hidden by default) -->
+  <div class="grace-warning hidden" id="graceWarning">
+    <h3>⚠️ Transfer Starting</h3>
+    <p>Any activity will cancel the transfer</p>
+    <div class="countdown" id="graceCountdown">47:59:32</div>
+    <button class="cancel-btn" id="cancelTransferBtn">Cancel Transfer — I'm Alive!</button>
+  </div>
+
+  <!-- Next Milestone -->
+  <div class="milestone-card fade-up" id="milestoneCard">
+    <div class="milestone-icon">⏱️</div>
+    <div class="milestone-info">
+      <div class="milestone-label">Next milestone</div>
+      <div class="milestone-value" id="milestoneValue">Check-in in 3 days</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <div class="section-title">Quick Actions</div>
+    <div class="action-grid">
+      <button class="action-btn confirm" id="confirmBtn">
+        <div class="icon">✓</div>
+        <div class="label">I'm Here</div>
+        <div class="sublabel">Confirm activity</div>
+      </button>
+      <button class="action-btn pause" id="pauseBtn">
+        <div class="icon">⏸️</div>
+        <div class="label">Pause</div>
+        <div class="sublabel">Going away</div>
+      </button>
+      <button class="action-btn test" id="runTestBtn">
+        <div class="icon">🧪</div>
+        <div class="label">Test Run</div>
+        <div class="sublabel">Simulate flow</div>
+      </button>
+      <button class="action-btn settings" id="settingsBtn">
+        <div class="icon">⚙️</div>
+        <div class="label">Settings</div>
+        <div class="sublabel">Customize</div>
+      </button>
+    </div>
+    
+    <!-- Pause Options (hidden by default) -->
+    <div class="pause-options" id="pauseOptions">
+      <button class="pause-option" data-days="1">1 day</button>
+      <button class="pause-option" data-days="7">1 week</button>
+      <button class="pause-option" data-days="14">2 weeks</button>
+      <button class="pause-option" data-days="30">1 month</button>
+    </div>
+  </div>
+
+  <!-- Footer Stats -->
+  <div class="footer-stats">
+    <div class="stat">
+      <div class="stat-value" id="accountCount">0</div>
+      <div class="stat-label">Accounts</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="heirCount">0</div>
+      <div class="stat-label">Heirs</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="readyPercent">0%</div>
+      <div class="stat-label">Ready</div>
+    </div>
+  </div>
+
+  <!-- Onboarding Prompt (shown if not set up) -->
+  <div class="onboarding-prompt hidden" id="onboardingPrompt">
+    <div class="icon">🔐</div>
+    <h2>Welcome to LifeBoat</h2>
+    <p>Set up your digital estate plan in minutes. We'll help you protect your accounts and notify your loved ones when needed.</p>
+    <button class="onboarding-btn" id="startOnboarding">Get Started →</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

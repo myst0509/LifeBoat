@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeBoat Setup</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-base: #030304;
+      --bg-elevated: #0a0a0c;
+      --bg-card: rgba(255, 255, 255, 0.03);
+      --text-primary: #f8f8f8;
+      --text-secondary: rgba(255, 255, 255, 0.6);
+      --text-muted: rgba(255, 255, 255, 0.35);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-light: rgba(255, 255, 255, 0.12);
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container { max-width: 600px; width: 100%; }
+    .progress-bar { display: flex; gap: 8px; margin-bottom: 40px; }
+    .progress-step {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .progress-step.active { background: var(--accent); }
+    .progress-step.complete { background: var(--emerald); }
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      animation: fadeUp 0.4s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .logo {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--accent), var(--emerald));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+    .logo svg { width: 36px; height: 36px; fill: white; }
+    h1 { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 16px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+    .form-group { margin-bottom: 24px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+    .btn-row { display: flex; gap: 12px; margin-top: 32px; }
+    .btn {
+      flex: 1;
+      padding: 16px 24px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-light);
+      color: var(--text-primary);
+    }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover {
+      background: #5558e3;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .btn-primary:disabled {
+      background: var(--border);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .heirs-list { margin-bottom: 24px; }
+    .heir-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .heir-card.priority-1 { border-color: var(--emerald); background: rgba(52, 211, 153, 0.05); }
+    .heir-card.priority-2 { border-color: var(--amber); background: rgba(251, 191, 36, 0.05); }
+    .heir-card.priority-3 { border-color: var(--accent); background: rgba(99, 102, 241, 0.05); }
+    .heir-priority {
+      position: absolute;
+      top: -10px;
+      left: 20px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .heir-card.priority-1 .heir-priority { background: var(--emerald); color: #030304; }
+    .heir-card.priority-2 .heir-priority { background: var(--amber); color: #030304; }
+    .heir-card.priority-3 .heir-priority { background: var(--accent); color: white; }
+    .heir-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .heir-row .form-group { margin-bottom: 0; }
+    .heir-row .form-input { padding: 12px 14px; font-size: 14px; }
+    .remove-heir {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 18px;
+    }
+    .remove-heir:hover { color: var(--rose); }
+    .add-heir-btn {
+      width: 100%;
+      padding: 16px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .add-heir-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .summary-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    .summary-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .summary-icon.user { background: linear-gradient(135deg, var(--accent), #818cf8); }
+    .summary-icon.heirs { background: linear-gradient(135deg, var(--emerald), #059669); }
+    .summary-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .summary-info p { font-size: 13px; color: var(--text-muted); }
+    .disclaimer {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--amber);
+      line-height: 1.6;
+    }
+    .disclaimer strong { display: block; margin-bottom: 8px; }
+    .disclaimer ul { margin-left: 20px; margin-top: 8px; }
+    .disclaimer li { margin-bottom: 4px; }
+    .step-indicator {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    .hidden { display: none !important; }
+    
+    /* Beta Badge */
+    .beta-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--amber), #f59e0b);
+      color: #000;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-left: 10px;
+      vertical-align: middle;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    /* Privacy Highlights */
+    .privacy-highlights {
+      margin: 24px 0;
+    }
+    .privacy-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .privacy-item:last-child { border-bottom: none; }
+    .privacy-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .privacy-text h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .privacy-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    
+    /* Checkbox styles */
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .checkbox-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .checkbox-label a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .checkbox-label a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Welcome intro */
+    .intro-features {
+      display: grid;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .intro-feature {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .intro-feature-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .intro-feature-text h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .intro-feature-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    
+    /* Beta notice */
+    .beta-notice {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .beta-notice h4 {
+      color: var(--amber);
+      font-size: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .beta-notice p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="progress-bar">
+      <div class="progress-step" id="step0Prog"></div>
+      <div class="progress-step" id="step1Prog"></div>
+      <div class="progress-step" id="step2Prog"></div>
+      <div class="progress-step" id="step3Prog"></div>
+    </div>
+    
+    <!-- Step 0: Welcome & Privacy -->
+    <div class="card" id="step0">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M12 3L12 11M12 5L16 9L12 9Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M4 14L6 11H18L20 14L18 19H6L4 14Z" fill="white"/><path d="M2 21Q7 18 12 18Q17 18 22 21" stroke="white" stroke-width="1.5" fill="none" opacity="0.6"/></svg>
+      </div>
+      <h1>Welcome to LifeBoat <span class="beta-badge">Beta</span></h1>
+      <p class="subtitle">Your digital estate planning companion. We help ensure your online accounts and instructions reach your loved ones if something happens to you.</p>
+      
+      <div class="beta-notice">
+        <h4>🧪 Beta Testing Version</h4>
+        <p>You're using an early version of LifeBoat. Some features may change, and we'd love your feedback! No real notifications will be sent unless you explicitly enable them in settings.</p>
+      </div>
+      
+      <div class="intro-features">
+        <div class="intro-feature">
+          <span class="intro-feature-icon">🔍</span>
+          <div class="intro-feature-text">
+            <h4>Automatic Account Detection</h4>
+            <p>We detect your logins as you browse — no manual entry needed</p>
+          </div>
+        </div>
+        <div class="intro-feature">
+          <span class="intro-feature-icon">👥</span>
+          <div class="intro-feature-text">
+            <h4>Designated Heirs</h4>
+            <p>Choose who receives your digital estate instructions</p>
+          </div>
+        </div>
+        <div class="intro-feature">
+          <span class="intro-feature-icon">⏰</span>
+          <div class="intro-feature-text">
+            <h4>Inactivity Monitoring</h4>
+            <p>If you're inactive, we check on you before contacting heirs</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="privacy-highlights">
+        <div class="privacy-item">
+          <span class="privacy-icon">🔒</span>
+          <div class="privacy-text">
+            <h4>Your data stays local</h4>
+            <p>All account data is stored in your browser only. We never see your passwords or account details.</p>
+          </div>
+        </div>
+        <div class="privacy-item">
+          <span class="privacy-icon">🚫</span>
+          <div class="privacy-text">
+            <h4>No tracking or ads</h4>
+            <p>We don't track your browsing, sell your data, or show ads. Ever.</p>
+          </div>
+        </div>
+        <div class="privacy-item">
+          <span class="privacy-icon">📤</span>
+          <div class="privacy-text">
+            <h4>Export anytime</h4>
+            <p>Download all your data or delete everything with one click.</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="checkbox-group" id="privacyCheckboxGroup">
+        <input type="checkbox" id="privacyCheckbox">
+        <label class="checkbox-label" for="privacyCheckbox">
+          I understand that LifeBoat stores my account data locally and may contact me and my designated heirs based on my activity settings.
+        </label>
+      </div>
+      
+      <div class="btn-row">
+        <button class="btn btn-primary" id="step0Next" disabled>Get Started</button>
+      </div>
+    </div>
+    
+    <!-- Step 1: Your Info -->
+    <div class="card hidden" id="step1">
+      <div class="step-indicator">Step 1 of 3</div>
+      <h1>Your Contact Info</h1>
+      <p class="subtitle">We'll use this to check on you if we detect unusual inactivity. This info is stored locally on your device.</p>
+      <div class="form-group">
+        <label class="form-label">Your Full Name</label>
+        <input type="text" class="form-input" id="userName" placeholder="John Smith">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Primary Email Address</label>
+        <input type="email" class="form-input" id="userEmail" placeholder="john@example.com">
+        <p class="form-hint">We'll send check-in emails here if we don't detect activity</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Secondary Email (optional)</label>
+        <input type="email" class="form-input" id="userEmail2" placeholder="john.backup@example.com">
+        <p class="form-hint">Backup in case you lose access to your primary email</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number (optional)</label>
+        <input type="tel" class="form-input" id="userPhone" placeholder="+1 (555) 123-4567">
+        <p class="form-hint">For SMS check-ins (requires backend server setup)</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="step1Back">Back</button>
+        <button class="btn btn-primary" id="step1Next">Continue</button>
+      </div>
+    </div>
+    
+    <!-- Step 2: Heirs -->
+    <div class="card hidden" id="step2">
+      <div class="step-indicator">Step 2 of 3</div>
+      <h1>Add Your Digital Heirs</h1>
+      <p class="subtitle">These people will be contacted (in priority order) if we can't reach you. They'll receive instructions for your accounts.</p>
+      <div class="heirs-list" id="heirsList"></div>
+      <button class="add-heir-btn" id="addHeirBtn">+ Add Heir</button>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="step2Back">Back</button>
+        <button class="btn btn-primary" id="step2Next">Continue</button>
+      </div>
+    </div>
+    
+    <!-- Step 3: Review -->
+    <div class="card hidden" id="step3">
+      <div class="step-indicator">Step 3 of 3</div>
+      <h1>Review and Confirm</h1>
+      <p class="subtitle">Please review your setup. You can change these settings anytime from the dashboard.</p>
+      <div class="summary-item">
+        <div class="summary-icon user">👤</div>
+        <div class="summary-info">
+          <h3 id="summaryUserName">Your Name</h3>
+          <p id="summaryUserContact"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="443d2b3136042129252d286a272b29">[email&#160;protected]</a></p>
+        </div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-icon heirs">👥</div>
+        <div class="summary-info">
+          <h3 id="summaryHeirsCount">0 Digital Heirs</h3>
+          <p id="summaryHeirsList">None added</p>
+        </div>
+      </div>
+      <div class="disclaimer">
+        <strong>⏱️ How the Timeline Works</strong>
+        <ul>
+          <li><strong>Day 3:</strong> We email/text YOU to check in</li>
+          <li><strong>Day 6:</strong> We contact your heirs to verify your status</li>
+          <li><strong>Day 12:</strong> Final warning sent to you</li>
+          <li><strong>Day 14:</strong> Transfer instructions sent to heirs</li>
+        </ul>
+        <p style="margin-top: 12px;">Activity is tracked automatically — just browse normally!</p>
+      </div>
+      <div class="checkbox-group" id="testModeCheckboxGroup">
+        <input type="checkbox" id="testModeCheckbox" checked>
+        <label class="checkbox-label" for="testModeCheckbox">
+          <strong>Start in Test Mode</strong> — No real notifications will be sent. You can test the escalation flow safely.
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="step3Back">Back</button>
+        <button class="btn btn-primary" id="step3Comple

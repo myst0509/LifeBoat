@@ -1,0 +1,2903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeBoat — Dashboard</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-base: #030304;
+      --bg-elevated: #0a0a0c;
+      --bg-card: rgba(255, 255, 255, 0.025);
+      --bg-card-solid: #0f0f12;
+      --bg-card-hover: rgba(255, 255, 255, 0.045);
+      --text-primary: #f8f8f8;
+      --text-secondary: rgba(255, 255, 255, 0.55);
+      --text-muted: rgba(255, 255, 255, 0.3);
+      --border: rgba(255, 255, 255, 0.06);
+      --border-light: rgba(255, 255, 255, 0.1);
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --emerald: #34d399;
+      --emerald-dim: rgba(52, 211, 153, 0.12);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96, 165, 250, 0.12);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.12);
+      --violet: #a78bfa;
+      --violet-dim: rgba(167, 139, 250, 0.12);
+      --rose: #fb7185;
+      --rose-dim: rgba(251, 113, 133, 0.12);
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .fade-up { animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    /* Layout */
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--accent), var(--emerald));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .logo svg { width: 24px; height: 24px; fill: white; }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      margin-bottom: 24px;
+    }
+
+    .nav-section-title {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0 12px;
+      margin-bottom: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 4px;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-glow);
+      color: var(--text-primary);
+    }
+
+    .nav-item .icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .nav-item .label { font-size: 14px; }
+
+    .nav-item .badge {
+      margin-left: auto;
+      background: var(--rose);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .test-mode-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .test-mode-toggle.active {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber);
+    }
+
+    .test-mode-toggle .info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .test-mode-toggle .icon { font-size: 16px; }
+    .test-mode-toggle .label { font-size: 13px; }
+
+    .toggle-switch {
+      width: 40px;
+      height: 22px;
+      background: var(--border-light);
+      border-radius: 11px;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .toggle-switch.active { background: var(--amber); }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: all 0.2s;
+    }
+
+    .toggle-switch.active::after { left: 20px; }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      margin-left: 260px;
+      padding: 32px;
+    }
+
+    .page {
+      display: none;
+      animation: fadeUp 0.4s ease-out;
+    }
+
+    .page.active { display: block; }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h2 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    /* Status Overview */
+    .status-hero {
+      background: linear-gradient(135deg, var(--bg-card) 0%, transparent 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .status-indicator-large {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .status-indicator-large.active { background: var(--emerald-dim); }
+    .status-indicator-large.warning { background: var(--amber-dim); }
+    .status-indicator-large.danger { background: var(--rose-dim); }
+    .status-indicator-large.paused { background: var(--blue-dim); }
+
+    .status-indicator-large::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .status-indicator-large.active::before { background: var(--emerald); opacity: 0.2; }
+    .status-indicator-large.warning::before { background: var(--amber); opacity: 0.2; }
+    .status-indicator-large.danger::before { background: var(--rose); opacity: 0.3; }
+    .status-indicator-large.paused::before { background: var(--blue); opacity: 0.2; }
+
+    .status-info {
+      flex: 1;
+    }
+
+    .status-info h3 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .status-info p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .status-meta {
+      display: flex;
+      gap: 20px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta-icon {
+      font-size: 12px;
+    }
+
+    .status-actions-right {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover { background: #5558e3; }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-light);
+    }
+
+    .btn-danger {
+      background: var(--rose-dim);
+      border: 1px solid var(--rose);
+      color: var(--rose);
+    }
+
+    .btn-danger:hover { background: var(--rose); color: white; }
+
+    .btn-success {
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+    }
+
+    .btn-success:hover { background: var(--emerald); color: white; }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 32px;
+    }
+
+    .timeline-item:last-child { padding-bottom: 0; }
+
+    .timeline-dot {
+      position: absolute;
+      left: -40px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-card-solid);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      z-index: 1;
+    }
+
+    .timeline-dot.complete {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+    }
+
+    .timeline-dot.current {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      animation: pulse 1.5s infinite;
+    }
+
+    .timeline-dot.pending {
+      background: var(--bg-card);
+      border-color: var(--border-light);
+    }
+
+    .timeline-content h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .timeline-content p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .timeline-content .date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Activity Heatmap */
+    .heatmap {
+      display: flex;
+      gap: 4px;
+      padding: 16px 0;
+    }
+
+    .heatmap-hour {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .heatmap-bar {
+      width: 100%;
+      height: 60px;
+      background: var(--border);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .heatmap-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--emerald);
+      border-radius: 4px;
+      transition: height 0.3s;
+    }
+
+    .heatmap-label {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Stats Grid */
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-value.emerald { color: var(--emerald); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-value.blue { color: var(--blue); }
+    .stat-value.rose { color: var(--rose); }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .form-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    /* Slider */
+    .slider-container {
+      padding: 8px 0;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .slider-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .slider-unit {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    /* Tables */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table th,
+    .table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .table td {
+      font-size: 14px;
+    }
+
+    .table tr:hover td {
+      background: var(--bg-card);
+    }
+
+    /* Schedule Items */
+    .schedule-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .schedule-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--blue-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .schedule-info { flex: 1; }
+    .schedule-info h4 { font-size: 14px; font-weight: 600; }
+    .schedule-info p { font-size: 12px; color: var(--text-muted); }
+
+    .schedule-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--rose-dim);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    /* Test Results */
+    .test-results {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .test-result-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .test-result-item:last-child { border-bottom: none; }
+
+    .test-result-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .test-result-icon.email { background: var(--blue-dim); }
+    .test-result-icon.sms { background: var(--emerald-dim); }
+    .test-result-icon.call { background: var(--violet-dim); }
+
+    .test-result-content { flex: 1; }
+    .test-result-content h5 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .test-result-content p { font-size: 12px; color: var(--text-secondary); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* Account List */
+    .account-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      transition: all 0.15s;
+    }
+
+    .account-item:hover {
+      border-color: var(--border-light);
+      background: var(--bg-card-hover);
+    }
+
+    .account-favicon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .account-favicon img {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+    }
+
+    .account-info { flex: 1; }
+    .account-info h4 { font-size: 14px; font-weight: 600; }
+    .account-info p { font-size: 12px; color: var(--text-muted); }
+
+    .account-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .account-badge.transfer { background: var(--emerald-dim); color: var(--emerald); }
+    .account-badge.delete { background: var(--rose-dim); color: var(--rose); }
+    .account-badge.memorialize { background: var(--violet-dim); color: var(--violet); }
+    .account-badge.nothing { background: var(--bg-card); color: var(--text-muted); }
+
+    /* Heir Card */
+    .heir-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .heir-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .heir-info { flex: 1; }
+    .heir-info h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .heir-info p { font-size: 13px; color: var(--text-muted); }
+
+    .heir-priority {
+      background: var(--accent-glow);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: fadeUp 0.3s ease-out;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .modal-header h3 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1001;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 24px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: slideIn 0.3s ease-out;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .toast.success { border-color: var(--emerald); }
+    .toast.error { border-color: var(--rose); }
+    .toast.warning { border-color: var(--amber); }
+    .toast.info { border-color: var(--accent); }
+
+    .toast-icon { font-size: 20px; }
+    .toast-message { font-size: 14px; }
+
+    /* Settings Layout */
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+    }
+
+    .settings-sidebar {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      height: fit-content;
+    }
+
+    .settings-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .settings-nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .settings-nav-item.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .settings-nav-icon {
+      font-size: 18px;
+    }
+
+    .settings-content {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 32px;
+    }
+
+    .settings-section {
+      display: none;
+    }
+
+    .settings-section.active {
+      display: block;
+    }
+
+    .settings-section h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .settings-description {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* Form Select */
+    .form-select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+    }
+
+    .form-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .form-select option {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 12px;
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-switch input {
+      display: none;
+    }
+
+    .toggle-slider {
+      width: 44px;
+      height: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-slider::before {
+      display: none;
+    }
+
+    .toggle-slider::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: all 0.2s;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::after {
+      background: white;
+      transform: translateX(20px);
+    }
+
+    .toggle-label {
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    /* Settings Toggle Row */
+    .settings-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-toggle-info {
+      flex: 1;
+      margin-right: 20px;
+    }
+
+    .settings-toggle-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .settings-toggle-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Privacy Actions */
+    .privacy-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--rose);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #e63f5c;
+    }
+
+    /* Privacy Page Styles */
+    .trust-banner {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+      border: 1px solid var(--emerald);
+      border-radius: var(--radius-lg);
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .trust-icon {
+      font-size: 48px;
+      flex-shrink: 0;
+    }
+
+    .trust-content h3 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-bottom: 8px;
+    }
+
+    .trust-content p {
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .privacy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .privacy-item {
+      display: flex;
+      gap: 16px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .privacy-item.stored {
+      background: rgba(52, 211, 153, 0.05);
+      border-color: rgba(52, 211, 153, 0.2);
+    }
+
+    .privacy-item.not-stored {
+      background: rgba(251, 113, 133, 0.05);
+      border-color: rgba(251, 113, 133, 0.2);
+    }
+
+    .privacy-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+      width: 48px;
+      text-align: center;
+    }
+
+    .privacy-info h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .privacy-info p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .privacy-example {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-base);
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .privacy-example code {
+      color: var(--emerald);
+      font-family: 'SF Mono', Monaco, monospace;
+    }
+
+    .data-location-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .data-location {
+      padding: 24px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .data-location.local {
+      background: rgba(52, 211, 153, 0.05);
+      border-color: var(--emerald);
+    }
+
+    .data-location.optional {
+      background: rgba(99, 102, 241, 0.05);
+      border-color: var(--accent);
+    }
+
+    .location-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .location-icon {
+      font-size: 24px;
+    }
+
+    .location-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+
+    .location-badge.safe {
+      background: var(--emerald);
+      color: #030304;
+    }
+
+    .location-badge.optional-badge {
+      background: var(--accent);
+      color: white;
+    }
+
+    .data-location h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .data-location p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .data-location ul {
+      list-style: none;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .data-location li {
+      padding: 4px 0;
+    }
+
+    .data-location li::before {
+      content: '•';
+      margin-right: 8px;
+      color: var(--text-muted);
+    }
+
+    .raw-data-container {
+      background: var(--bg-base);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-top: 16px;
+      max-height: 400px;
+      overflow: auto;
+    }
+
+    .raw-data-container pre {
+      font-family: 'SF Mono', Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .action-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Subscriptions Page Styles */
+    .spending-overview {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 40px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+
+    .spending-circle {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto;
+    }
+
+    .spending-circle svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .spending-circle .spending-bg {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 12;
+    }
+
+    .spending-circle .spending-progress {
+      fill: none;
+      stroke: url(#spendingGradient);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 565.48;
+      stroke-dashoffset: 565.48;
+      transition: stroke-dashoffset 1s ease-out;
+    }
+
+    .spending-amount {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .spending-amount .currency {
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+
+    .spending-amount .amount {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .spending-amount .period {
+      display: block;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .spending-breakdown h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .breakdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .breakdown-icon {
+      font-size: 20px;
+      width: 32px;
+      text-align: center;
+    }
+
+    .breakdown-info {
+      flex: 1;
+    }
+
+    .breakdown-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .breakdown-count {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .breakdown-amount {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+
+    /* Subscription Cards */
+    .subscription-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+
+    .subscription-card:hover {
+      background: var(--bg-card);
+    }
+
+    .subscription-card:last-child {
+      border-bottom: none;
+    }
+
+    .sub-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    .sub-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sub-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .sub-plan {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .sub-category {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    .sub-price {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .sub-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sub-period {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sub-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sub-action-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sub-action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sub-action-btn.cancel-instruction {
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .sub-action-btn.cancel-instruction.active {
+      background: var(--rose);
+      color: white;
+    }
+
+    .info-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: var(--radius-md);
+      margin-top: 24px;
+    }
+
+    .info-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .info-content strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .info-content p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Import Section Styles */
+    .import-section {
+      margin-bottom: 24px;
+    }
+
+    .import-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(52, 211, 153, 0.1) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .import-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .import-icon {
+      font-size: 32px;
+      flex-shrink: 0;
+    }
+
+    .import-info {
+      flex: 1;
+    }
+
+    .import-info h4 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .import-info p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .import-modal {
+      max-width: 550px;
+    }
+
+    .import-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin: 24px 0;
+    }
+
+    .import-step {
+      display: flex;
+      gap: 16px;
+    }
+
+    .step-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .step-content p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .step-content code {
+      background: var(--bg-base);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .import-privacy-note {
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+    }
+
+    .privacy-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .import-privacy-note strong {
+      display: block;
+      font-size: 13px;
+      color: var(--emerald);
+      margin-bottom: 4px;
+    }
+
+    .import-privacy-note p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .import-result {
+      padding: 20px;
+      background: rgba(52, 211, 153, 0.1);
+      border-radius: var(--radius-sm);
+      margin-top: 16px;
+    }
+
+    .import-success {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .success-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--emerald);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+    }
+
+    .import-success h4 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-bottom: 2px;
+    }
+
+    .import-success p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Test Mode Banner */
+    .test-mode-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, var(--amber), #f59e0b);
+      color: #000;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 1000;
+      font-size: 14px;
+    }
+
+    .test-mode-icon {
+      font-size: 18px;
+    }
+
+    .test-mode-dismiss {
+      position: absolute;
+      right: 20px;
+      background: none;
+      border: none;
+      color: #000;
+      font-size: 20px;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    .test-mode-dismiss:hover {
+      opacity: 1;
+    }
+
+    /* Adjust body padding when banner is shown */
+    body.has-test-banner {
+      padding-top: 44px;
+    }
+
+    body.has-test-banner .sidebar {
+      top: 44px;
+      height: calc(100vh - 44px);
+    }
+
+    /* Feedback FAB */
+    .feedback-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+      transition: all 0.2s;
+      z-index: 100;
+    }
+
+    .feedback-fab:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 28px rgba(99, 102, 241, 0.5);
+    }
+
+    /* Modal textarea */
+    textarea.form-input {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    select.form-input {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG Defs for gradients -->
+  <svg style="position: absolute; width: 0; height: 0;">
+    <defs>
+      <linearGradient id="spendingGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:#6366f1"/>
+        <stop offset="50%" style="stop-color:#34d399"/>
+        <stop offset="100%" style="stop-color:#fbbf24"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="logo">
+            <svg viewBox="0 0 24 24"><path d="M12 3L12 11M12 5L16 9L12 9Z" fill="white" stroke="white" stroke-width="1.5"/><path d="M4 14L6 11H18L20 14L18 19H6L4 14Z" fill="white"/><path d="M2 21Q7 18 12 18Q17 18 22 21" stroke="white" stroke-width="1.5" fill="none" opacity="0.6"/></svg>
+          </div>
+          <div class="brand-text">
+            <h1>LifeBoat</h1>
+            <span>v4.0</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Overview</div>
+          <div class="nav-item active" data-page="status">
+            <span class="icon">📊</span>
+            <span class="label">Status</span>
+          </div>
+          <div class="nav-item" data-page="accounts">
+            <span class="icon">🔑</span>
+            <span class="label">Accounts</span>
+            <span class="badge" id="accountBadge">0</span>
+          </div>
+          <div class="nav-item" data-page="subscriptions">
+            <span class="icon">💳</span>
+            <span class="label">Subscriptions</span>
+          </div>
+          <div class="nav-item" data-page="heirs">
+            <span class="icon">👥</span>
+            <span class="label">Heirs</span>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Tools</div>
+          <div class="nav-item" data-page="test">
+            <span class="icon">🧪</span>
+            <span class="label">Test Mode</span>
+          </div>
+          <div class="nav-item" data-page="schedule">
+            <span class="icon">📅</span>
+            <span class="label">Schedule</span>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">Configuration</div>
+          <div class="nav-item" data-page="settings">
+            <span class="icon">⚙️</span>
+            <span class="label">Settings</span>
+          </div>
+          <div class="nav-item" data-page="activity">
+            <span class="icon">📈</span>
+            <span class="label">Activity Log</span>
+          </div>
+          <div class="nav-item" data-page="privacy">
+            <span class="icon">🔒</span>
+            <span class="label">What We Store</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="test-mode-toggle" id="testModeToggle">
+          <div class="info">
+            <span class="icon">🧪</span>
+            <span class="label">Test Mode</span>
+          </div>
+          <div class="toggle-switch" id="testModeSwitch"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Status Page -->
+      <div class="page active" id="page-status">
+        <div class="page-header">
+          <h2>Dashboard</h2>
+          <p>Monitor your digital estate protection status</p>
+        </div>
+
+        <!-- Status Hero -->
+        <div class="status-hero fade-up">
+          <div class="status-indicator-large active" id="statusIndicator">
+            <span id="statusIcon">✓</span>
+          </div>
+          <div class="status-info">
+            <h3 id="statusTitle">All Systems Active</h3>
+            <p id="statusSubtitle">Last activity detected just now. Your digital estate is being monitored.</p>
+            <div class="status-meta" id="statusMeta">
+              <span class="meta-item">
+                <span class="meta-icon">🟢</span>
+                <span>Activity tracking enabled</span>
+              </span>
+              <span class="meta-item">
+                <span class="meta-icon">📧</span>
+                <span>Notifications ready</span>
+              </span>
+            </div>
+          </div>
+          <div class="status-actions-right">
+            <button class="btn btn-secondary" id="quickPauseBtn">
+              ⏸️ Pause
+            </button>
+            <button class="btn btn-secondary" id="runQuickTestBtn">
+              🧪 Test
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid-4 fade-up" style="animation-delay: 0.1s">
+          <div class="stat-card">
+            <div class="stat-value emerald" id="statDaysActive">0</div>
+            <div class="stat-label">Days Active</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value blue" id="statAccounts">0</div>
+            <div class="stat-label">Accounts</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value amber" id="statHeirs">0</div>
+            <div class="stat-label">Heirs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statReady">0%</div>
+            <div class="stat-label">Configured</div>
+          </div>
+        </div>
+
+        <!-- Timeline & Activity -->
+        <div class="grid-2 fade-up" style="animation-delay: 0.2s">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Escalation Timeline</div>
+                <div class="card-subtitle">What happens if you go inactive</div>
+              </div>
+            </div>
+            <div class="timeline" id="escalationTimeline">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Activity Pattern</div>
+                <div class="card-subtitle">Your typical active hours (last 24h)</div>
+              </div>
+            </div>
+            <div class="heatmap" id="activityHeatmap">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accounts Page -->
+      <div class="page" id="page-accounts">
+        <div class="page-header">
+          <h2>Accounts</h2>
+          <p>Manage your detected accounts and assign instructions</p>
+        </div>
+
+        <!-- Import Section -->
+        <div class="import-section fade-up">
+          <div class="import-card" id="importFromChrome">
+            <div class="import-icon">🔐</div>
+            <div class="import-info">
+              <h4>Import from Chrome</h4>
+              <p>Import your saved accounts from Chrome's password manager (domains only - passwords are never stored)</p>
+            </div>
+            <button class="btn btn-primary btn-small">Import</button>
+          </div>
+        </div>
+
+        <!-- Hidden file input for CSV -->
+        <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+
+        <div class="card fade-up" style="animation-delay: 0.1s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Detected Accounts</div>
+              <div class="card-subtitle" id="accountsSubtitle">0 accounts detected</div>
+            </div>
+            <button class="btn btn-secondary btn-small" id="addAccountBtn">
+              + Add Manually
+            </button>
+          </div>
+          <div id="accountsList">
+            <div class="empty-state">
+              <div class="icon">🔑</div>
+              <h3>No accounts detected yet</h3>
+              <p>Import from Chrome, add manually, or browse the web and we'll detect your logins automatically.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Import Modal -->
+      <div class="modal-overlay" id="importModal">
+        <div class="modal import-modal">
+          <div class="modal-header">
+            <h3>Import from Chrome</h3>
+            <button class="modal-close" id="importModalClose">×</button>
+          </div>
+          <div class="import-steps">
+            <div class="import-step">
+              <span class="step-number">1</span>
+              <div class="step-content">
+                <h4>Open Chrome Password Manager</h4>
+                <p>Go to <code>chrome://password-manager/settings</code> or click the button below:</p>
+                <button class="btn btn-secondary btn-small" id="openPasswordManager">Open Password Manager</button>
+              </div>
+            </div>
+            <div class="import-step">
+              <span class="step-number">2</span>
+              <div class="step-content">
+                <h4>Export Passwords</h4>
+                <p>Click "Download file" under "Export passwords". You may need to enter your computer password.</p>
+              </div>
+            </div>
+            <div class="import-step">
+              <span class="step-number">3</span>
+              <div class="step-content">
+                <h4>Upload the CSV File</h4>
+                <p>Select the downloaded CSV file. <strong>We only extract domain names - passwords are never stored or transmitted.</strong></p>
+                <button class="btn btn-primary" id="selectCsvBtn">Select CSV File</button>
+              </div>
+            </div>
+          </div>
+          <div class="import-privacy-note">
+            <span class="privacy-icon">🔒</span>
+            <div>
+              <strong>Privacy Guarantee</strong>
+              <p>The CSV file is processed entirely in your browser. Only website domains (e.g., "netflix.com") are extracted. Usernames and passwords are immediately discarded and never stored.</p>
+            </div>
+          </div>
+          <div class="import-result hidden" id="importResult">
+            <div class="import-success">
+              <span class="success-icon">✓</span>
+              <div>
+                <h4 id="importResultTitle">Accounts Imported!</h4>
+                <p id="importResultDesc">Found 0 new accounts</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Heirs Page -->
+      <div class="page" id="page-heirs">
+        <div class="page-header">
+          <h2>Heirs</h2>
+          <p>Manage who receives your digital estate</p>
+        </div>
+
+        <div class="grid-3" id="heirsList">
+          <!-- Populated by JS -->
+        </div>
+
+        <button class="btn btn-primary" id="addHeirBtn" style="margin-top: 24px">
+          + Add Heir
+        </button>
+      </div>
+
+      <!-- Subscriptions Page -->
+      <div class="page" id="page-subscriptions">
+        <div class="page-header">
+          <h2>Subscriptions</h2>
+          <p>Track your recurring payments and notify heirs to cancel them</p>
+        </div>
+
+        <!-- Monthly Spending Circle -->
+        <div class="spending-overview fade-up">
+          <div class="spending-circle" id="spendingCircle">
+            <svg viewBox="0 0 200 200">
+              <circle class="spending-bg" cx="100" cy="100" r="90" />
+              <circle class="spending-progress" cx="100" cy="100" r="90" id="spendingProgress" />
+            </svg>
+            <div class="spending-amount">
+              <span class="currency">$</span>
+              <span class="amount" id="totalMonthlySpend">0</span>
+              <span class="period">/month</span>
+            </div>
+          </div>
+          <div class="spending-breakdown">
+            <h3>Monthly Breakdown</h3>
+            <div class="breakdown-list" id="categoryBreakdown">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Subscriptions List -->
+        <div class="card fade-up" style="animation-delay: 0.1s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Your Subscriptions</div>
+              <div class="card-subtitle" id="subsCount">0 active subscriptions</div>
+            </div>
+            <button class="btn btn-primary btn-small" id="addSubscriptionBtn">
+              + Add Subscription
+            </button>
+          </div>
+          <div id="subscriptionsList">
+            <div class="empty-state">
+              <div class="icon">💳</div>
+              <h3>No subscriptions tracked yet</h3>
+              <p>When you log into subscription services (Netflix, Spotify, etc.), they'll appear here. You can also add them manually.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heir Instructions Note -->
+        <div class="info-banner fade-up" style="animation-delay: 0.2s">
+          <span class="info-icon">💡</span>
+          <div class="info-content">
+            <strong>Heir Instructions</strong>
+            <p>When you mark a subscription with "Request cancellation", your heirs will receive step-by-step instructions on how to cancel each service.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Mode Page -->
+      <div class="page" id="page-test">
+        <div class="page-header">
+          <h2>Test Mode</h2>
+          <p>Simulate the escalation process without sending real notifications</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Simulate Inactivity</div>
+              <div class="card-subtitle">See what would happen after X days of inactivity</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="slider-container">
+              <div class="slider-labels">
+                <span class="slider-value" id="testDaysValue">7</span>
+                <span class="slider-unit">days of inactivity</span>
+              </div>
+              <input type="range" min="1" max="35" value="7" id="testDaysSlider">
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="runTestBtn">
+            🧪 Run Test Simulation
+          </button>
+        </div>
+
+        <div class="card" id="testResultsCard" style="display: none;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Test Results</div>
+              <div class="card-subtitle" id="testResultsSubtitle">Simulation complete</div>
+            </div>
+          </div>
+          <div class="test-results" id="testResults">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Preview Configuration</div>
+              <div class="card-subtitle">What your current setup would send</div>
+            </div>
+          </div>
+          <div id="testPreview">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule Page -->
+      <div class="page" id="page-schedule">
+        <div class="page-header">
+          <h2>Pause Schedule</h2>
+          <p>Schedule times when monitoring is paused (vacations, hospital stays, etc.)</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Scheduled Pauses</div>
+              <div class="card-subtitle">Monitoring will be paused during these periods</div>
+            </div>
+            <button class="btn btn-primary btn-small" id="addScheduleBtn">
+              + Add Pause
+            </button>
+          </div>
+          <div id="scheduleList">
+            <div class="empty-state">
+              <div class="icon">📅</div>
+              <h3>No scheduled pauses</h3>
+              <p>Add a pause for upcoming vacations or planned periods of inactivity.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Quick Pause</div>
+              <div class="card-subtitle">Pause monitoring immediately</div>
+            </div>
+          </div>
+          <div class="grid-4">
+            <button class="btn btn-secondary" data-pause="1">1 Day</button>
+            <button class="btn btn-secondary" data-pause="7">1 Week</button>
+            <button class="btn btn-secondary" data-pause="14">2 Weeks</button>
+            <button class="btn btn-secondary" data-pause="30">1 Month</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Page -->
+      <div class="page" id="page-settings">
+        <div class="page-header">
+          <h2>Settings</h2>
+          <p>Manage your account, preferences, and notification settings</p>
+        </div>
+
+        <div class="settings-layout">
+          <!-- Settings Sidebar -->
+          <div class="settings-sidebar">
+            <div class="settings-nav-item active" data-settings="account">
+              <span class="settings-nav-icon">👤</span>
+              <span>Account</span>
+            </div>
+            <div class="settings-nav-item" data-settings="timing">
+              <span class="settings-nav-icon">⏱️</span>
+              <span>Timing</span>
+            </div>
+            <div class="settings-nav-item" data-settings="notifications">
+              <span class="settings-nav-icon">🔔</span>
+              <span>Notifications</span>
+            </div>
+            <div class="settings-nav-item" data-settings="privacy">
+              <span class="settings-nav-icon">🔒</span>
+              <span>Privacy</span>
+            </div>
+            <div class="settings-nav-item" data-settings="advanced">
+              <span class="settings-nav-icon">⚙️</span>
+              <span>Advanced</span>
+            </div>
+          </div>
+
+          <!-- Settings Content -->
+          <div class="settings-content">
+            <!-- Account Section -->
+            <div class="settings-section active" id="settings-account">
+              <h3>Account Information</h3>
+              <p class="settings-description">Your contact information for check-ins and notifications</p>
+              
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-input" id="profileName" placeholder="Your name">
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Primary Email</label>
+                <input type="email" class="form-input" id="profileEmail" placeholder="your@email.com">
+                <div class="form-hint">Main email for all check-in notifications</div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Secondary Email (backup)</label>
+                <input type="email" class="form-input" id="profileEmail2" placeholder="backup@email.com">
+                <div class="form-hint">Backup email in case you lose access to your primary</div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-input" id="profilePhone" placeholder="+1 (555) 123-4567">
+                <div class="form-hint">For SMS check-ins and urgent notifications</div>
+              </div>
+              
+              <button class="btn btn-primary" id="saveProfileBtn">Save Account</button>
+            </div>
+
+            <!-- Timing Section -->
+            <div class="settings-section" id="settings-timing">
+              <h3>Escalation Timing</h3>
+              <p class="settings-description">Configure when each stage of the escalation process triggers</p>
+              
+              <div class="form-group">
+                <label class="form-label">Initial Check-in</label>
+                <select class="form-select" id="softCheckSelect">
+                  <option value="1">After 1 day of inactivity</option>
+                  <option value="2">After 2 days of inactivity</option>
+                  <option value="3" selected>After 3 days of inactivity</option>
+                  <option value="5">After 5 days of inactivity</option>
+                  <option value="7">After 7 days of inactivity</option>
+                </select>
+                <div class="form-hint">When we first reach out to check if you're okay</div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Contact Heirs</label>
+                <select class="form-select" id="heirContactSelect">
+                  <option value="4">After 4 days of inactivity</option>
+                  <option value="5">After 5 days of inactivity</option>
+                  <option value="6" selected>After 6 days of inactivity</option>
+                  <option value="7">After 7 days of inactivity</option>
+                  <option value="10">After 10 days of inactivity</option>
+                  <option value="14">After 14 days of inactivity</option>
+                </select>
+                <div class="form-hint">When we start contacting your heirs to verify your status</div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Final Check & Transfer</label>
+                <select class="form-select" id="finalCheckSelect">
+                  <option value="7">After 7 days of inactivity</option>
+                  <option value="10">After 10 days of inactivity</option>
+                  <option value="12" selected>After 12 days of inactivity</option>
+                  <option value="14">After 14 days of inactivity</option>
+                  <option value="21">After 21 days of inactivity</option>
+                  <option value="30">After 30 days of inactivity</option>
+                </select>
+                <div class="form-hint">Last urgent check before transfer begins</div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Grace Period</label>
+                <select class="form-select" id="gracePeriodSelect">
+                  <option value="12">12 hours</option>
+                  <option value="24">24 hours</option>
+                  <option value="48" selected>48 hours</option>
+                  <option value="72">72 hours</option>
+                </select>
+                <div class="form-hint">Time window to cancel transfer by showing any browser activity</div>
+              </div>
+              
+              <button class="btn btn-primary" id="saveSettingsBtn">Save Timing</button>
+            </div>
+
+            <!-- Notifications Section -->
+            <div class="settings-section" id="settings-notifications">
+              <h3>Notification Preferences</h3>
+              <p class="settings-description">Choose how you want to be contacted during check-ins</p>
+              
+              <div class="settings-toggle-row">
+                <div class="settings-toggle-info">
+                  <div class="settings-toggle-title">Email Notifications</div>
+                  <div class="settings-toggle-desc">Send check-in emails to your primary and backup email</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notifyEmail" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              
+              <div class="settings-toggle-row">
+                <div class="settings-toggle-info">
+                  <div class="settings-toggle-title">SMS Notifications</div>
+                  <div class="settings-toggle-desc">Send check-in text messages to your phone</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notifySms" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              
+              <div class="settings-toggle-row">
+                <div class="settings-toggle-info">
+                  <div class="settings-toggle-title">Phone Calls</div>
+                  <div class="settings-toggle-desc">Call me during final check as a last resort</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notifyCall" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              
+              <div class="settings-toggle-row">
+                <div class="settings-toggle-info">
+                  <div class="settings-toggle-title">Browser Notifications</div>
+                  <div class="settings-toggle-desc">Show desktop notifications for important alerts</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notifyBrowser" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              
+              <button class="btn btn-primary" id="saveNotificationsBtn" style="margin-top: 24px;">Save Notifications</button>
+            </div>
+
+            <!-- Privacy Section -->
+            <div class="settings-section" id="settings-privacy">
+              <h3>Privacy & Security</h3>
+              <p class="settings-description">Control your data and privacy settings</p>
+              
+              <div class="settings-toggle-row">
+                <div class="settings-toggle-info">
+                  <div class="settings-toggle-title">Activity Tracking</div>
+                  <div class="settings-toggle-desc">Track browser activity to detect inactivity (required)</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="trackActivity" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              
+              <div class="settings-toggle-row">
+                <div class="settings-toggle-info">
+                  <div class="settings-toggle-title">Store Login History</div>
+                  <div class="settings-toggle-desc">Remember which sites you've logged into</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="storeLogins" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              
+              <div class="privacy-actions">
+                <button class="btn btn-secondary" id="exportDataBtn">Export My Data</button>
+                <button class="btn btn-danger" id="clearDataBtn">Clear All Data</button>
+              </div>
+            </div>
+
+            <!-- Advanced Section -->
+            <div class="settings-section" id="settings-advanced">
+              <h3>Advanced Settings</h3>
+              <p class="settings-description">Additional configuration options</p>
+              
+              <div class="form-group">
+                <label class="form-label">Check Interval</label>
+                <select class="form-select" id="checkIntervalSelect">
+                  <option value="30">Every 30 minutes</option>
+                  <option value="60" selected>Every hour</option>
+                  <option value="120">Every 2 hours</option>
+                  <option value="360">Every 6 hours</option>
+                </select>
+                <div class="form-hint">How often to check your activity status</div>
+              </div>
+              
+              <div class="settings-toggle-row">
+                <div class="settings-toggle-info">
+                  <div class="settings-toggle-title">Debug Mode</div>
+                  <div class="settings-toggle-desc">Show detailed logs in browser console</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="debugMode">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              
+              <button class="btn btn-primary" id="saveAdvancedBtn" style="margin-top: 24px;">Save Advanced</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Log Page -->
+      <div class="page" id="page-activity">
+        <div class="page-header">
+          <h2>Activity Log</h2>
+          <p>View the history of escalation events and notifications</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Events</div>
+              <div class="card-subtitle">Last 50 escalation events</div>
+            </div>
+            <button class="btn btn-secondary btn-small" id="clearLogBtn">
+              Clear Log
+            </button>
+          </div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Stage</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="activityLogBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- What We Store / Privacy Page -->
+      <div class="page" id="page-privacy">
+        <div class="page-header">
+          <h2>What We Store</h2>
+          <p>Complete transparency about your data</p>
+        </div>
+
+        <!-- Trust Banner -->
+        <div class="trust-banner fade-up">
+          <div class="trust-icon">🔒</div>
+          <div class="trust-content">
+            <h3>Your Privacy is Sacred</h3>
+            <p>LifeBoat is designed with privacy-first principles. We store the minimum data needed to function, and <strong>everything stays on your device</strong> unless you explicitly set up external notifications.</p>
+          </div>
+        </div>
+
+        <!-- What We Store -->
+        <div class="card fade-up" style="animation-delay: 0.1s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">✅ What We DO Store</div>
+              <div class="card-subtitle">Only the essentials, stored locally in your browser</div>
+            </div>
+          </div>
+          <div class="privacy-list">
+            <div class="privacy-item stored">
+              <div class="privacy-icon">🌐</div>
+              <div class="privacy-info">
+                <h4>Domain Names</h4>
+                <p>We store website domains (e.g., "coinbase.com", "gmail.com") when we detect you've logged in. This is just the website address, nothing more.</p>
+                <div class="privacy-example">Example: <code>coinbase.com</code>, <code>github.com</code></div>
+              </div>
+            </div>
+            <div class="privacy-item stored">
+              <div class="privacy-icon">👛</div>
+              <div class="privacy-info">
+                <h4>Wallet Names</h4>
+                <p>We detect when you interact with crypto wallets (MetaMask, Phantom, etc.) and store just the wallet name - never keys or balances.</p>
+                <div class="privacy-example">Example: <code>MetaMask</code>, <code>Phantom</code></div>
+              </div>
+            </div>
+            <div class="privacy-item stored">
+              <div class="privacy-icon">⏰</div>
+              <div class="privacy-info">
+                <h4>Activity Timestamps</h4>
+                <p>We track when you were last active (date/time only) to know if you've gone inactive. We don't track what you do, just that you're active.</p>
+                <div class="privacy-example">Example: <code>Last active: March 23, 2026 at 2:45 PM</code></div>
+              </div>
+            </div>
+            <div class="privacy-item stored">
+              <div class="privacy-icon">👥</div>
+              <div class="privacy-info">
+                <h4>Heir Contact Info</h4>
+                <p>Names, emails, and phone numbers of people you designate as heirs. This is info you provide, stored only on your device.</p>
+                <div class="privacy-example">Example: <code>John Doe - <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="52383d3a3c12373f333b3e7c313d3f">[email&#160;protected]</a></code></div>
+              </div>
+            </div>
+            <div class="privacy-item stored">
+              <div class="privacy-icon">📝</div>
+              <div class="privacy-info">
+                <h4>Your Instructions</h4>
+                <p>Any notes or instructions you write for your heirs about specific accounts. You control what goes here.</p>
+                <div class="privacy-example">Example: <code>"Contact support with death certificate"</code></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- What We DON'T Store -->
+        <div class="card fade-up" style="animation-delay: 0.2s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🚫 What We NEVER Store</div>
+              <div class="card-subtitle">This data never touches LifeBoat</div>
+            </div>
+          </div>
+          <div class="privacy-list">
+            <div class="privacy-item not-stored">
+              <div class="privacy-icon">🔑</div>
+              <div class="privacy-info">
+                <h4>Passwords</h4>
+                <p>We never capture, store, or transmit your passwords. Ever. We only detect that a login happened, not what you typed.</p>
+              </div>
+            </div>
+            <div class="privacy-item not-stored">
+              <div class="privacy-icon">🌱</div>
+              <div class="privacy-info">
+                <h4>Seed Phrases / Private Keys</h4>
+                <p>Your crypto wallet seed phrases and private keys are never accessed. We only know you used a wallet, not what's in it.</p>
+              </div>
+            </div>
+            <div class="privacy-item not-stored">
+              <div class="privacy-icon">💰</div>
+              <div class="privacy-info">
+                <h4>Account Balances</h4>
+                <p>We have no idea how much money is in your accounts. We don't access account contents at all.</p>
+              </div>
+            </div>
+            <div class="privacy-item not-stored">
+              <div class="privacy-icon">📧</div>
+              <div class="privacy-info">
+                <h4>Email Contents / Messages</h4>
+                <p>We don't read your emails, messages, or any content. We just know you logged into "gmail.com".</p>
+              </div>
+            </div>
+            <div class="privacy-item not-stored">
+              <div class="privacy-icon">🔍</div>
+              <div class="privacy-info">
+                <h4>Browsing History</h4>
+                <p>We don't track what websites you visit. We only detect explicit login events, not general browsing.</p>
+              </div>
+            </div>
+            <div class="privacy-item not-stored">
+              <div class="privacy-icon">📊</div>
+              <div class="privacy-info">
+                <h4>Personal Data / Analytics</h4>
+                <p>No tracking pixels, no analytics, no data sent to third parties. Your data stays on your device.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Where Data Lives -->
+        <div class="card fade-up" style="animation-delay: 0.3s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📍 Where Your Data Lives</div>
+              <div class="card-subtitle">Understanding your data's location</div>
+            </div>
+          </div>
+          <div class="data-location-grid">
+            <div class="data-location local">
+              <div class="location-header">
+                <span class="location-icon">💻</span>
+                <span class="location-badge safe">Local Only</span>
+              </div>
+              <h4>Chrome Storage (Your Device)</h4>
+              <p>All your data is stored in Chrome's local storage on YOUR device. It never leaves unless you set up external notifications.</p>
+              <ul>
+                <li>Account list</li>
+                <li>Heir information</li>
+                <li>Your preferences</li>
+                <li>Activity timestamps</li>
+              </ul>
+            </div>
+            <div class="data-location optional">
+              <div class="location-header">
+                <span class="location-icon">📡</span>
+                <span class="location-badge optional-badge">Optional</span>
+              </div>
+              <h4>Notification Server (If Configured)</h4>
+              <p>Only if YOU set up the backend server for email/SMS notifications. You control this server.</p>
+              <ul>
+                <li>Email addresses (for sending alerts)</li>
+                <li>Phone numbers (for SMS)</li>
+                <li>Never account data or passwords</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- View Raw Data -->
+        <div class="card fade-up" style="animation-delay: 0.4s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🔎 View Your Raw Data</div>
+              <div class="card-subtitle">See exactly what's stored - complete transparency</div>
+            </div>
+            <button class="btn btn-secondary btn-small" id="viewRawDataBtn">
+              View Raw Data
+            </button>
+          </div>
+          <div id="rawDataContainer" class="raw-data-container hidden">
+            <pre id="rawDataContent"></pre>
+          </div>
+        </div>
+
+        <!-- Export/Delete -->
+        <div class="card fade-up" style="animation-delay: 0.5s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🗑️ Your Data, Your Control</div>
+              <div class="card-subtitle">Export or delete your data anytime</div>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-secondary" id="exportAllDataBtn">
+              📥 Export All Data
+            </button>
+            <button class="btn btn-danger" id="deleteAllDataBtn">
+              🗑️ Delete Everything
+            </button>
+          </div>
+          <p class="action-hint">Deleting data is permanent and cannot be undone.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Schedule Modal -->
+  <div class="modal-overlay" id="scheduleModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Scheduled Pause</h3>
+        <button class="modal-close" id="scheduleModalClose">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Start Date</label>
+        <input type="date" class="form-input" id="scheduleStart">
+      </div>
+      <div class="form-group">
+        <label class="form-label">End Date</label>
+        <input type="date" class="form-input" id="scheduleEnd">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reason (optional)</label>
+        <input type="text" class="form-input" id="scheduleReason" placeholder="e.g., Vacation, Hospital stay">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="scheduleModalCancel">Cancel</button>
+        <button class="btn btn-primary" id="saveScheduleBtn">Add Pause</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button class="modal-close" id="confirmModalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage">Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-footer" style="display: flex; gap: 12px; justify-content: flex-end;">
+        <button class="btn btn-secondary" id="confirmModalCancel">Cancel</button>
+        <button class="btn btn-primary" id="confirmModalConfirm" style="background: var(--rose);">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3>📝 Send Feedback</h3>
+        <button class="modal-close" id="feedbackModalClose">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">Help us improve LifeBoat! Report bugs, suggest features, or share your experience.</p>
+        
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-input" id="feedbackType">
+            <option value="bug">🐛 Bug Report</option>
+            <option value="feature">💡 Feature Request</option>
+            <option value="general">💬 General Feedback</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Your Feedback</label>
+          <textarea class="form-input" id="feedbackText" rows="5" placeholder="Describe the issue or share your thoughts..."></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Email (optional, for follow-up)</label>
+          <input type="email" class="form-input" id="feedbackEmail" placeholder="your@email.com">
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; gap: 12px; justify-content: flex-end;">
+        <button class="btn btn-secondary" id="feedbackModalCancel">Cancel</button>
+        <button class="btn btn-primary" id="feedbackModalSubmit">Send Feedback</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test Mode Banner (shown when test mode is active) -->
+  <div class="test-mode-banner hidden" id="testModeBanner">
+    <span class="test-mode-icon">🧪</span>
+    <span class="test-mode-text"><strong>Test Mode Active</strong> — No real notifications will be sent</span>
+    <button class="test-mode-dismiss" id="testModeDismiss">×</button>
+  </div>
+
+  <!-- Feedback Button (floating) -->
+  <button class="feedback-fab" id="feedbackFab" title="Send Feedback">
+    <span>💬</span>
+  </button>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="categories.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
